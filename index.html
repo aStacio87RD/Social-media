@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ingeniería Social | Social Engineering Awareness</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', 'Segoe UI', sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: #e5e5e5;
+      background: #0b0c10;
+      overflow-x: hidden;
+    }
+
+    /* ======== FONDO MATRIX ======== */
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -1;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ======== HEADER ======== */
+    header {
+      text-align: center;
+      padding: 60px 20px 40px;
+      background: rgba(0, 0, 0, 0.6);
+      border-bottom: 1px solid rgba(102, 252, 241, 0.3);
+      position: relative;
+    }
+
+    header h1 {
+      font-size: 2.5em;
+      color: #66fcf1;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+      text-shadow: 0 0 10px #45a29e;
+    }
+
+    header p {
+      font-size: 1.1em;
+      color: #c5c6c7;
+      margin: 0;
+    }
+
+    /* ======== SELECTOR DE IDIOMA ======== */
+    #lang-selector {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      background: #45a29e;
+      color: #0b0c10;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    #lang-selector:hover {
+      background: #66fcf1;
+    }
+
+    /* ======== NAVBAR ======== */
+    nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      background: rgba(31, 40, 51, 0.85);
+      padding: 10px 0;
+      backdrop-filter: blur(5px);
+    }
+
+    nav a {
+      color: #66fcf1;
+      text-decoration: none;
+      margin: 10px 20px;
+      font-weight: 600;
+      position: relative;
+      transition: color 0.3s;
+    }
+
+    nav a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -5px;
+      width: 100%;
+      height: 2px;
+      background: #66fcf1;
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+
+    nav a:hover::after {
+      transform: scaleX(1);
+    }
+
+    /* ======== SECCIONES ======== */
+    section {
+      max-width: 1000px;
+      margin: 60px auto;
+      padding: 20px;
+      background: rgba(31, 40, 51, 0.6);
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(69, 162, 158, 0.2);
+      backdrop-filter: blur(6px);
+      transition: transform 0.3s ease;
+    }
+
+    section:hover {
+      transform: translateY(-3px);
+    }
+
+    h2 {
+      color: #66fcf1;
+      border-left: 4px solid #45a29e;
+      padding-left: 10px;
+    }
+
+    ul {
+      line-height: 1.8;
+    }
+
+    .alerta {
+      background: rgba(69, 162, 158, 0.1);
+      border-left: 5px solid #45a29e;
+      padding: 15px;
+      margin-top: 20px;
+      border-radius: 5px;
+    }
+
+    .btn {
+      display: inline-block;
+      background: #45a29e;
+      color: #0b0c10;
+      padding: 12px 25px;
+      text-decoration: none;
+      border-radius: 6px;
+      margin-top: 15px;
+      font-weight: bold;
+      transition: background 0.3s, transform 0.3s;
+    }
+
+    .btn:hover {
+      background: #66fcf1;
+      transform: scale(1.05);
+    }
+
+    /* ======== EJEMPLOS ======== */
+    .example {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(69, 162, 158, 0.3);
+      border-radius: 8px;
+      padding: 15px;
+      margin: 15px 0;
+    }
+
+    .example h3 {
+      color: #45a29e;
+      margin-top: 0;
+    }
+
+    .tip {
+      background: rgba(102, 252, 241, 0.1);
+      border-left: 4px solid #66fcf1;
+      padding: 10px;
+      border-radius: 5px;
+      font-size: 0.95em;
+      color: #c5c6c7;
+    }
+
+    /* ======== FOOTER ======== */
+    footer {
+      text-align: center;
+      padding: 25px 15px;
+      background: rgba(31, 40, 51, 0.9);
+      color: #66fcf1;
+      font-size: 0.95em;
+      border-top: 1px solid rgba(102, 252, 241, 0.2);
+    }
+
+    footer p {
+      margin: 0;
+      animation: glow 3s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 5px #45a29e; }
+      to { text-shadow: 0 0 15px #66fcf1; }
+    }
+
+    /* ======== RESPONSIVE ======== */
+    @media (max-width: 768px) {
+      header h1 { font-size: 2em; }
+      nav a { margin: 8px 10px; }
+      section { margin: 30px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+
+  <header>
+    <select id="lang-selector">
+      <option value="es">Español</option>
+      <option value="en">English</option>
+    </select>
+    <h1 data-es="Ingeniería Social" data-en="Social Engineering">Ingeniería Social</h1>
+    <p data-es="El arte de manipular la mente humana para obtener información o acceso"
+       data-en="The art of manipulating the human mind to gain information or access">
+       El arte de manipular la mente humana para obtener información o acceso
+    </p>
+  </header>
+
+  <nav>
+    <a href="#que-es" data-es="¿Qué es?" data-en="What is it?">¿Qué es?</a>
+    <a href="#tipos" data-es="Tipos" data-en="Types">Tipos</a>
+    <a href="#proteccion" data-es="Cómo protegerte" data-en="How to protect yourself">Cómo protegerte</a>
+    <a href="#ejemplos" data-es="Ejemplos Simulados" data-en="Simulated Examples">Ejemplos Simulados</a>
+  </nav>
+
+  <section id="que-es">
+    <h2 data-es="¿Qué es la Ingeniería Social?" data-en="What is Social Engineering?">¿Qué es la Ingeniería Social?</h2>
+    <p data-es="La Ingeniería Social es una técnica utilizada por atacantes para manipular emocional o psicológicamente a las personas con el fin de obtener información confidencial, dinero o acceso a sistemas. En lugar de atacar computadoras, los ingenieros sociales atacan a las personas."
+       data-en="Social Engineering is a technique used by attackers to manipulate people emotionally or psychologically to obtain confidential information, money, or system access. Instead of attacking computers, social engineers attack people.">
+       La Ingeniería Social es una técnica utilizada por atacantes para manipular emocional o psicológicamente a las personas con el fin de obtener información confidencial, dinero o acceso a sistemas. En lugar de atacar computadoras, los ingenieros sociales atacan a las personas.
+    </p>
+  </section>
+
+  <section id="tipos">
+    <h2 data-es="Tipos de Ingeniería Social" data-en="Types of Social Engineering">Tipos de Ingeniería Social</h2>
+    <ul>
+      <li data-es="Phishing: correos o mensajes falsos que imitan empresas legítimas."
+          data-en="Phishing: fake emails or messages that imitate legitimate companies.">
+          Phishing: correos o mensajes falsos que imitan empresas legítimas.
+      </li>
+      <li data-es="Vishing: llamadas telefónicas engañosas que buscan información sensible."
+          data-en="Vishing: deceptive phone calls seeking sensitive information.">
+          Vishing: llamadas telefónicas engañosas que buscan información sensible.
+      </li>
+      <li data-es="Smishing: mensajes SMS con enlaces maliciosos."
+          data-en="Smishing: text messages with malicious links.">
+          Smishing: mensajes SMS con enlaces maliciosos.
+      </li>
+      <li data-es="Pretexting: el atacante inventa una historia para ganarse tu confianza."
+          data-en="Pretexting: the attacker invents a story to gain your trust.">
+          Pretexting: el atacante inventa una historia para ganarse tu confianza.
+      </li>
+      <li data-es="Baiting: promesas de regalos o descargas gratis para atraer víctimas."
+          data-en="Baiting: promises of gifts or free downloads to lure victims.">
+          Baiting: promesas de regalos o descargas gratis para atraer víctimas.
+      </li>
+    </ul>
+  </section>
+
+  <section id="proteccion">
+    <h2 data-es="Cómo protegerte" data-en="How to protect yourself">Cómo protegerte</h2>
+    <div class="alerta">
+      <p data-es="🔒 Desconfía de correos, llamadas o mensajes que pidan datos personales."
+         data-en="🔒 Be suspicious of emails, calls, or messages asking for personal data.">
+         🔒 Desconfía de correos, llamadas o mensajes que pidan datos personales.
+      </p>
+      <p data-es="💡 Verifica siempre la fuente antes de hacer clic en enlaces o descargar archivos."
+         data-en="💡 Always verify the source before clicking links or downloading files.">
+         💡 Verifica siempre la fuente antes de hacer clic en enlaces o descargar archivos.
+      </p>
+      <p data-es="🚫 No compartas contraseñas, códigos ni información bancaria."
+         data-en="🚫 Never share passwords, codes, or banking information.">
+         🚫 No compartas contraseñas, códigos ni información bancaria.
+      </p>
+      <p data-es="🧠 Educa a tu familia y colegas sobre este tipo de engaños."
+         data-en="🧠 Educate your family and colleagues about this type of scam.">
+         🧠 Educa a tu familia y colegas sobre este tipo de engaños.
+      </p>
+    </div>
+    <a href="#ejemplos" class="btn" data-es="Ver ejemplos simulados" data-en="View simulated examples">
+      Ver ejemplos simulados
+    </a>
+  </section>
+
+  <section id="ejemplos">
+    <h2 data-es="Ejemplos Simulados (Aprendizaje Seguro)" data-en="Simulated Examples (Safe Learning)">
+      Ejemplos Simulados (Aprendizaje Seguro)
+    </h2>
+
+    <div class="example">
+      <h3 data-es="Ejemplo 1: Correo de Banco Falso" data-en="Example 1: Fake Bank Email">Ejemplo 1: Correo de Banco Falso</h3>
+      <p data-es="Recibes un correo que dice 'Su cuenta será suspendida si no actualiza su información ahora'. Incluye un enlace a una página que parece legítima."
+         data-en="You receive an email saying 'Your account will be suspended unless you update your information now.' It includes a link to a page that looks real.">
+         Recibes un correo que dice "Su cuenta será suspendida si no actualiza su información ahora". Incluye un enlace a una página que parece legítima.
+      </p>
+      <div class="tip" data-es="✅ Consejo: No hagas clic. Entra directamente al sitio oficial desde tu navegador y verifica si el aviso es real."
+           data-en="✅ Tip: Don’t click. Go directly to the official website and verify if the notice is real.">
+           ✅ Consejo: No hagas clic. Entra directamente al sitio oficial desde tu navegador y verifica si el aviso es real.
+      </div>
+    </div>
+
+    <div class="example">
+      <h3 data-es="Ejemplo 2: Llamada del 'Soporte Técnico'" data-en="Example 2: 'Tech Support' Call">Ejemplo 2: Llamada del "Soporte Técnico"</h3>
+      <p data-es="Alguien te llama diciendo que es del soporte de tu computadora y necesita acceso remoto para 'repararla'."
+         data-en="Someone calls claiming to be from your computer support and asks for remote access to 'fix it.'">
+         Alguien te llama diciendo que es del soporte de tu computadora y necesita acceso remoto para “repararla”.
+      </p>
+      <div class="tip" data-es="✅ Consejo: Ninguna empresa pide acceso sin que tú lo solicites. Cuelga y contacta tú mismo al soporte oficial."
+           data-en="✅ Tip: No real company requests access unless you ask for it. Hang up and contact official support yourself.">
+           ✅ Consejo: Ninguna empresa pide acceso sin que tú lo solicites. Cuelga y contacta tú mismo al soporte oficial.
+      </div>
+    </div>
+
+    <div class="example">
+      <h3 data-es="Ejemplo 3: Promesa de Premio" data-en="Example 3: Prize Promise">Ejemplo 3: Promesa de Premio</h3>
+      <p data-es="Te llega un mensaje diciendo que ganaste un premio y que solo debes pagar un pequeño 'envío' para recibirlo."
+         data-en="You get a message saying you’ve won a prize and just need to pay a small 'shipping' fee to receive it.">
+         Te llega un mensaje diciendo que ganaste un premio y que solo debes pagar un pequeño “envío” para recibirlo.
+      </p>
+      <div class="tip" data-es="✅ Consejo: Si suena demasiado bueno para ser verdad, probablemente lo sea. No envíes dinero ni compartas tus datos."
+           data-en="✅ Tip: If it sounds too good to be true, it probably is. Don’t send money or share your data.">
+           ✅ Consejo: Si suena demasiado bueno para ser verdad, probablemente lo sea. No envíes dinero ni compartas tus datos.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p data-es="© 2025 Seguridad Digital | Página educativa para prevención de ataques sociales."
+       data-en="© 2025 Digital Security | Educational page for social attack prevention.">
+       © 2025 Seguridad Digital | Página educativa para prevención de ataques sociales.
+    </p>
+  </footer>
+
+  <script>
+    // === CAMBIO DE IDIOMA ===
+    const selector = document.getElementById('lang-selector');
+    selector.addEventListener('change', () => {
+      const lang = selector.value;
+      document.querySelectorAll('[data-es]').forEach(el => {
+        el.textContent = el.getAttribute(`data-${lang}`);
+      });
+    });
+
+    // === EFECTO MATRIX ===
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    canvas.height = window.innerHeight;
+    canvas.width = window.innerWidth;
+    const chars = '01💻⚡#@%$&';
+    const matrix = chars.split('');
+    const fontSize = 16;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function draw() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#45a29e';
+      ctx.font = fontSize + 'px monospace';
+      for (let i = 0; i < drops.length; i++) {
+        const text = matrix[Math.floor(Math.random() * matrix.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+    }
+    setInterval(draw, 40);
+  </script>
+</body>
+</html>
